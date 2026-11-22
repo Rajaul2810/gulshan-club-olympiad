@@ -9,6 +9,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import SportsCategorySection from "@/components/SportsCategory";
 import { sportsCategories } from "@/data/sports";
 import { logosForYear } from "@/data/branding";
+import { fixturesPdfForYear } from "@/data/fixtures-pdf";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -27,6 +28,7 @@ const FixturesPage = () => {
   const router = useRouter();
   const { eventLabel, year } = useEvent();
   const logo = logosForYear(year);
+  const { fixtures: fixturesPdf } = fixturesPdfForYear(year);
   const { fixtures, loading } = useFixtures();
   const [sport, setSport] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
@@ -116,7 +118,7 @@ const FixturesPage = () => {
               </button>
               <div className="flex flex-col sm:flex-row gap-4 animate-slide-up-delay justify-center lg:justify-start">
                 <Link
-                  href="/Fixture.pdf"
+                  href={fixturesPdf.file}
                   target="_blank"
                   className="bg-gradient-to-r from-blue-400 via-green-400 to-cyan-400 text-white px-8 py-4 cursor-pointer rounded-xl font-bold text-lg hover:from-blue-500 hover:to-cyan-400 transition-all duration-300 transform hover:scale-105 shadow-xl"
                 >

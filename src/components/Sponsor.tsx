@@ -117,9 +117,11 @@ const SponsorSection = () => {
           </div>
         )}
 
+      {selectedYear < 2026 && (
         <div className="text-center my-16">
           <Image src={venue} alt="Venue Partner" width={200} height={200} className="w-75 h-75 object-contain mx-auto" />
         </div>
+        )}
 
         {/* Additional Partners Section */}
         {partners.length > 0 && (

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEvent } from "@/contexts/EventContext";
 import { logosForYear } from "@/data/branding";
 import { rulesForYear } from "@/data/rules";
+import { fixturesPdfForYear } from "@/data/fixtures-pdf";
 
 const EXPLORE_LINKS = [
   { name: "Home", href: "/" },
@@ -51,12 +52,13 @@ const Footer = () => {
   const { year, eventLabel } = useEvent();
   const logo = logosForYear(year);
   const { rules } = rulesForYear(year);
+  const { fixtures } = fixturesPdfForYear(year);
 
   const olympiadLinks = [
     { name: "Player Registration", href: "/registration" },
     { name: "Rules & Regulations", href: "/rules_and_regulations" },
     ...(rules ? [{ name: "Download Rules (PDF)", href: rules.file, download: true }] : []),
-    { name: "Download Fixtures (PDF)", href: "/Fixture.pdf", download: true },
+    ...(fixtures ? [{ name: "Download Fixtures (PDF)", href: fixtures.file, download: true }] : []),
     { name: "Contact Us", href: "/contact-us" },
   ];
 

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEvent } from "@/contexts/EventContext";
 import { logosForYear } from "@/data/branding";
+import { fixturesPdfForYear } from "@/data/fixtures-pdf";
 
 const sportsShapes = [
   {
@@ -28,6 +29,7 @@ const sportsShapes = [
 const Hero = () => {
   const router = useRouter();
   const { eventLabel, year } = useEvent();
+  const { fixtures: fixturesPdf } = fixturesPdfForYear(year);
   const logo = logosForYear(year);
   return (
     <div className="relative min-h-screen bg-neutral-950 overflow-hidden flex items-center">
@@ -133,7 +135,7 @@ const Hero = () => {
 
                 <div className="flex flex-col sm:flex-row gap-4 animate-slide-up-delay justify-center lg:justify-start">
                   <Link
-                    href="/Fixture.pdf"
+                    href={fixturesPdf.file}
                     target="_blank"
                     className="bg-gradient-to-r from-blue-400 via-green-400 to-cyan-400 text-white px-4 py-3 cursor-pointer rounded-xl font-bold text-md hover:from-blue-500 hover:to-cyan-400 transition-all duration-300 transform hover:scale-105 shadow-xl"
                   >
