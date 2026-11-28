@@ -562,7 +562,7 @@ export async function exportExcel(reports: Report[], meta: ExportMeta, fileTitle
         XLSX.utils.book_append_sheet(wb, ws, sheetName(section.title.replace(/\s*\(\d+\)$/, ''), used));
       }
     } else {
-      const rows: Cell[][] = [];
+      const rows: (string | number)[][] = [];
       report.sections.forEach((section, i) => {
         if (i > 0) rows.push([]);
         if (report.sections.length > 1) rows.push([section.title]);
