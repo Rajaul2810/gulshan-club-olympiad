@@ -16,10 +16,11 @@ const Navbar = () => {
   const { year, eventLabel } = useEvent();
   const logo = logosForYear(year);
 
-  const navItems = [
+  const navItems: { name: string; href: string; live?: boolean }[] = [
     { name: "Home", href: "/" },
     { name: "Rules", href: "/rules_and_regulations" },
     { name: "Fixtures", href: "/fixtures" },
+    { name: "Results", href: "/results", live: true },
     { name: "Photo Gallery", href: "/photo-gallery" },
     { name: "Press", href: "/press" },
     { name: "Contact Us", href: "/contact-us" },
@@ -83,8 +84,14 @@ const Navbar = () => {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="text-gray-200 hover:text-violet-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 hover:bg-violet-50"
+                  className="text-gray-200 hover:text-violet-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 hover:bg-violet-50 inline-flex items-center gap-1.5"
                 >
+                  {item.live && (
+                    <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden>
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
+                    </span>
+                  )}
                   {item.name}
                 </Link>
               ))}
@@ -239,9 +246,15 @@ const Navbar = () => {
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-gray-200 hover:text-orange-400 block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 hover:bg-white/10"
+                className="text-gray-200 hover:text-orange-400 px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 hover:bg-white/10 inline-flex items-center gap-2"
                 onClick={() => setIsMenuOpen(false)}
               >
+                {item.live && (
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden>
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                  </span>
+                )}
                 {item.name}
               </Link>
             ))}

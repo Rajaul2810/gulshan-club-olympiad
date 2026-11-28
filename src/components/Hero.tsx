@@ -144,11 +144,19 @@ const Hero = () => {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 animate-slide-up-delay justify-center lg:justify-start">
                   <Link
-                    href="https://docs.google.com/spreadsheets/d/1lKne5H-xRCX-T9Txe58c2JPERqgm_fQCRIhFAz_Q3Fc/edit?usp=sharing"
-                    target="_blank"
+                    href="/results"
                     className="bg-orange-400 text-white px-4 py-3 cursor-pointer rounded-xl font-bold text-md transition-all duration-300 transform hover:scale-105 shadow-xl"
                   >
-                    Schedules & Results
+                    <span className="inline-flex items-center gap-2.5">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
+                      </span>
+                      <span className="uppercase tracking-wider text-[11px] font-extrabold text-red-100 animate-pulse">
+                        Live
+                      </span>
+                      Results
+                    </span>
                   </Link>
                 </div>
               </div>

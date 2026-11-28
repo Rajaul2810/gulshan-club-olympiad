@@ -8,10 +8,42 @@ import { useEvent } from '@/contexts/EventContext';
 import { clearLocalAuth } from '@/lib/auth/adminAuth';
 import { api, ApiError } from '@/lib/registration/client';
 import { GAMES, GENDER_OPTIONS, MEMBER_TYPE_OPTIONS, ROLE_OPTIONS, labelOf, type Player } from '@/lib/registration/constants';
-import { REPORTS, buildReport, exportExcel, exportPdf, type Report, type ReportKey } from '@/lib/registration/reports';
+import {
+  REPORTS,
+  buildReport,
+  exportExcel,
+  exportPdf,
+  isPhotoCell,
+  type Cell,
+  type Report,
+  type ReportKey,
+} from '@/lib/registration/reports';
 
 const selectClass =
   'w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500';
+
+function UserIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.6 0-6.75 1.8-6.75 4.125V20h13.5v-1.625c0-2.325-3.15-4.125-6.75-4.125Z" />
+    </svg>
+  );
+}
+
+function ReportCell({ cell }: { cell: Cell }) {
+  if (isPhotoCell(cell)) {
+    if (cell.url) {
+      // eslint-disable-next-line @next/next/no-img-element
+      return <img src={cell.url} alt={cell.name} className="w-10 h-10 rounded-full object-cover border border-white/20" />;
+    }
+    return (
+      <div className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gray-400" title="No photo">
+        <UserIcon />
+      </div>
+    );
+  }
+  return <>{cell}</>;
+}
 
 function ReportPreview({ report }: { report: Report }) {
   if (report.sections.length === 0) {
@@ -37,7 +69,14 @@ function ReportPreview({ report }: { report: Report }) {
                 {s.body.map((row, i) => (
                   <tr key={i} className="border-b border-white/5 last:border-0 hover:bg-white/5">
                     {row.map((c, j) => (
-                      <td key={j} className={`px-4 py-2 ${typeof c === 'number' ? 'text-white font-medium' : 'text-gray-300'}`}>{c}</td>
+                      <td
+                        key={j}
+                        className={`px-4 py-2 ${
+                          isPhotoCell(c) ? '' : typeof c === 'number' ? 'text-white font-medium' : 'text-gray-300'
+                        }`}
+                      >
+                        <ReportCell cell={c} />
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -46,7 +85,7 @@ function ReportPreview({ report }: { report: Report }) {
                 <tfoot>
                   <tr className="bg-orange-500/10 text-orange-200 font-semibold">
                     {s.foot.map((c, j) => (
-                      <td key={j} className="px-4 py-2.5">{c}</td>
+                      <td key={j} className="px-4 py-2.5">{isPhotoCell(c) ? '' : c}</td>
                     ))}
                   </tr>
                 </tfoot>

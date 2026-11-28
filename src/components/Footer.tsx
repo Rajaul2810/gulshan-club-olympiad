@@ -12,6 +12,7 @@ const EXPLORE_LINKS = [
   { name: "About", href: "/about" },
   { name: "Clubs", href: "/club" },
   { name: "Fixtures", href: "/fixtures" },
+  { name: "Live Results", href: "/results" },
   { name: "Photo Gallery", href: "/photo-gallery" },
   { name: "Press", href: "/press" },
 ];
@@ -57,6 +58,7 @@ const Footer = () => {
   const olympiadLinks = [
     { name: "Player Registration", href: "/registration" },
     { name: "Rules & Regulations", href: "/rules_and_regulations" },
+    { name: "Live Results", href: "/results" },
     ...(rules ? [{ name: "Download Rules (PDF)", href: rules.file, download: true }] : []),
     ...(fixtures ? [{ name: "Download Fixtures (PDF)", href: fixtures.file, download: true }] : []),
     { name: "Contact Us", href: "/contact-us" },

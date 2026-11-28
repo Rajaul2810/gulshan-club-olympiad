@@ -14,7 +14,21 @@ import {
   type Player,
 } from './constants';
 
-type Cell = string | number;
+export type PhotoCell = { kind: 'photo'; url: string | null; name: string };
+export type Cell = string | number | PhotoCell;
+
+export function isPhotoCell(c: Cell): c is PhotoCell {
+  return typeof c === 'object' && c !== null && (c as PhotoCell).kind === 'photo';
+}
+
+function photoCell(p: Player): PhotoCell {
+  return { kind: 'photo', url: p.photo_url ?? null, name: p.name };
+}
+
+function cellText(c: Cell): string | number {
+  if (isPhotoCell(c)) return c.url ? 'Yes' : 'No';
+  return c;
+}
 
 export interface ReportSection {
   title: string;
@@ -125,11 +139,11 @@ function eventClubs(players: Player[]): Report {
 }
 
 function clubList(players: Player[]): Report {
-  const head = ['#', 'Name', 'Phone', 'Gender', 'Type', 'Role', 'A/C No', 'T-shirt', 'Games'];
+  const head = ['#', 'Photo', 'Name', 'Phone', 'Gender', 'Type', 'Role', 'A/C No', 'T-shirt', 'Games'];
   return {
     key: 'club-list',
     title: 'Club-wise Participant List',
-    description: 'Every club with its registered players.',
+    description: 'Every club with its registered players. Photos show when uploaded; otherwise a user icon.',
     landscape: true,
     sheetPerSection: true,
     sections: groupBy(players, clubName).map(([club, list]) => ({
@@ -137,7 +151,18 @@ function clubList(players: Player[]): Report {
       head,
       body: list
         .sort(byName)
-        .map((p, i) => [i + 1, p.name, p.phone, gender(p), type(p), role(p), p.account_no, sizeLabel(p.tshirt_size), p.games.join(', ')]),
+        .map((p, i) => [
+          i + 1,
+          photoCell(p),
+          p.name,
+          p.phone,
+          gender(p),
+          type(p),
+          role(p),
+          p.account_no,
+          sizeLabel(p.tshirt_size),
+          p.games.join(', '),
+        ]),
     })),
   };
 }
@@ -175,11 +200,11 @@ function clubSummary(players: Player[]): Report {
 }
 
 function gameList(players: Player[]): Report {
-  const head = ['#', 'Name', 'Club', 'Gender', 'Role', 'Phone', 'Age'];
+  const head = ['#', 'Photo', 'Name', 'Club', 'Gender', 'Role', 'Phone', 'Age'];
   return {
     key: 'game-list',
     title: 'Game-wise Participant List',
-    description: 'Every game with its registered players.',
+    description: 'Every game with its registered players. Photos show when uploaded; otherwise a user icon.',
     sheetPerSection: true,
     sections: groupBy(players, (p) => p.games).map(([game, list]) => {
       const golf = isGolfGame(game);
@@ -189,7 +214,16 @@ function gameList(players: Player[]): Report {
         body: list
           .sort((a, b) => clubName(a).localeCompare(clubName(b)) || byName(a, b))
           .map((p, i) => {
-            const row: Cell[] = [i + 1, p.name, clubName(p), gender(p), role(p), p.phone, ageOn(p.birthday) ?? '-'];
+            const row: Cell[] = [
+              i + 1,
+              photoCell(p),
+              p.name,
+              clubName(p),
+              gender(p),
+              role(p),
+              p.phone,
+              ageOn(p.birthday) ?? '-',
+            ];
             return golf ? [...row, p.bgf_id ?? ''] : row;
           }),
       };
@@ -229,16 +263,34 @@ function uniquePlayers(players: Player[]): Report {
   return {
     key: 'unique',
     title: 'Unique Player List',
-    description: 'Each person once, with all games they entered.',
+    description: 'Each person once, with all games they entered. Photos show when uploaded; otherwise a user icon.',
     landscape: true,
     sections: [
       {
         title: `Unique Players (${players.length})`,
-        head: ['#', 'Name', 'Club', 'Phone', 'Email', 'Gender', 'Type', 'Role', 'Birthday', 'Age', 'A/C No', 'BGF ID', 'T-shirt', 'Games', 'No. of Games'],
+        head: [
+          '#',
+          'Photo',
+          'Name',
+          'Club',
+          'Phone',
+          'Email',
+          'Gender',
+          'Type',
+          'Role',
+          'Birthday',
+          'Age',
+          'A/C No',
+          'BGF ID',
+          'T-shirt',
+          'Games',
+          'No. of Games',
+        ],
         body: [...players]
           .sort((a, b) => clubName(a).localeCompare(clubName(b)) || byName(a, b))
           .map((p, i) => [
             i + 1,
+            photoCell(p),
             p.name,
             clubName(p),
             p.phone,
@@ -341,12 +393,73 @@ export interface ExportMeta {
 
 const fileSafe = (s: string) => s.replace(/[^\w-]+/g, '_').replace(/_+/g, '_');
 
+function imageFormat(dataUrl: string): 'JPEG' | 'PNG' | 'WEBP' {
+  if (dataUrl.includes('image/png')) return 'PNG';
+  if (dataUrl.includes('image/webp')) return 'WEBP';
+  return 'JPEG';
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function drawUserIcon(doc: any, x: number, y: number, size: number) {
+  const cx = x + size / 2;
+  const cy = y + size / 2;
+  doc.setFillColor(229, 231, 235);
+  doc.circle(cx, cy, size / 2, 'F');
+  doc.setFillColor(156, 163, 175);
+  doc.circle(cx, cy - size * 0.12, size * 0.18, 'F');
+  doc.ellipse(cx, cy + size * 0.28, size * 0.28, size * 0.2, 'F');
+}
+
+async function loadImageDataUrl(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function preloadPhotos(report: Report) {
+  const urls = new Set<string>();
+  for (const section of report.sections) {
+    for (const row of section.body) {
+      for (const cell of row) {
+        if (isPhotoCell(cell) && cell.url) urls.add(cell.url);
+      }
+    }
+  }
+  const map = new Map<string, string>();
+  await Promise.all(
+    [...urls].map(async (url) => {
+      const data = await loadImageDataUrl(url);
+      if (data) map.set(url, data);
+    })
+  );
+  return map;
+}
+
+function sectionHasPhotos(section: ReportSection) {
+  return section.body.some((row) => row.some(isPhotoCell));
+}
+
+function pdfBody(section: ReportSection): (string | number)[][] {
+  return section.body.map((row) => row.map((c) => (isPhotoCell(c) ? '' : (c as string | number))));
+}
+
 export async function exportPdf(report: Report, meta: ExportMeta) {
   const { jsPDF } = await import('jspdf');
   const autoTable = (await import('jspdf-autotable')).default;
   const doc = new jsPDF({ orientation: report.landscape ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const generated = new Date().toLocaleString('en-GB');
+  const photos = await preloadPhotos(report);
 
   doc.setFontSize(16).setFont('helvetica', 'bold').text(`${meta.eventName} - ${report.title}`, 40, 40);
   doc.setFontSize(9).setFont('helvetica', 'normal').setTextColor(110);
@@ -363,17 +476,43 @@ export async function exportPdf(report: Report, meta: ExportMeta) {
       doc.setFontSize(11).setFont('helvetica', 'bold').text(section.title, 40, y + 10);
       y += 16;
     }
+    const withPhotos = sectionHasPhotos(section);
     autoTable(doc, {
       startY: y,
       head: [section.head],
-      body: section.body,
-      foot: section.foot ? [section.foot] : undefined,
+      body: pdfBody(section),
+      foot: section.foot ? [section.foot.map(cellText)] : undefined,
       margin: { left: 40, right: 40 },
-      styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak' },
+      styles: {
+        fontSize: 8,
+        cellPadding: withPhotos ? 4 : 3,
+        overflow: 'linebreak',
+        minCellHeight: withPhotos ? 28 : undefined,
+        valign: 'middle',
+      },
       headStyles: { fillColor: [234, 88, 12], textColor: 255 },
       footStyles: { fillColor: [240, 240, 240], textColor: 20, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [250, 247, 245] },
       showFoot: 'lastPage',
+      columnStyles: withPhotos ? { 1: { cellWidth: 32 } } : undefined,
+      didDrawCell: (data) => {
+        if (data.section !== 'body' || !withPhotos) return;
+        const raw = section.body[data.row.index]?.[data.column.index];
+        if (!isPhotoCell(raw)) return;
+        const size = 22;
+        const x = data.cell.x + (data.cell.width - size) / 2;
+        const yImg = data.cell.y + (data.cell.height - size) / 2;
+        const src = raw.url ? photos.get(raw.url) : undefined;
+        if (src) {
+          try {
+            doc.addImage(src, imageFormat(src), x, yImg, size, size);
+            return;
+          } catch {
+            /* fall through to icon */
+          }
+        }
+        drawUserIcon(doc, x, yImg, size);
+      },
     });
     y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 20;
   }
@@ -397,10 +536,12 @@ function sheetName(title: string, used: Set<string>) {
 }
 
 function sectionRows(section: ReportSection) {
-  return [section.head, ...section.body, ...(section.foot ? [section.foot] : [])];
+  const body = section.body.map((row) => row.map(cellText));
+  const foot = section.foot ? [section.foot.map(cellText)] : [];
+  return [section.head, ...body, ...foot];
 }
 
-function columnWidths(rows: Cell[][]) {
+function columnWidths(rows: (string | number)[][]) {
   const widths: number[] = [];
   for (const row of rows) row.forEach((c, i) => (widths[i] = Math.min(60, Math.max(widths[i] ?? 6, String(c).length + 2))));
   return widths.map((wch) => ({ wch }));

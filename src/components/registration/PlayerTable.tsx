@@ -19,14 +19,22 @@ interface PlayerTableProps {
   emptyText?: string;
 }
 
+function UserIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.6 0-6.75 1.8-6.75 4.125V20h13.5v-1.625c0-2.325-3.15-4.125-6.75-4.125Z" />
+    </svg>
+  );
+}
+
 function Avatar({ player }: { player: Player }) {
   if (player.photo_url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={player.photo_url} alt={player.name} className="w-10 h-10 rounded-full object-cover border border-white/20" />;
   }
   return (
-    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500/40 to-pink-500/40 flex items-center justify-center text-white font-semibold">
-      {player.name.charAt(0).toUpperCase()}
+    <div className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gray-400">
+      <UserIcon />
     </div>
   );
 }
