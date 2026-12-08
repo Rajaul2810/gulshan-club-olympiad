@@ -21,9 +21,9 @@ const Navbar = () => {
     { name: "Rules", href: "/rules_and_regulations" },
     { name: "Fixtures", href: "/fixtures" },
     { name: "Results", href: "/results", live: true },
-    { name: "Photo Gallery", href: "/photo-gallery" },
+    { name: "Gallery", href: "/photo-gallery" },
     { name: "Press", href: "/press" },
-    { name: "Contact Us", href: "/contact-us" },
+    { name: "Contact", href: "/contact-us" },
   ];
 
   // Close dropdown when clicking outside
@@ -79,7 +79,7 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:block">
-            <div className="ml-10 flex items-center space-x-6">
+            <div className="ml-10 flex items-center space-x-4">
               {navItems.map((item) => (
                 <Link
                   key={item.name}
