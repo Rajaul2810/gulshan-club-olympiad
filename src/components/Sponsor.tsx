@@ -59,7 +59,7 @@ function SponsorCard({ sponsor, index }: { sponsor: Sponsor; index: number }) {
 
 const SponsorSection = () => {
   const { eventLabel, year: selectedYear } = useEvent();
-  const { featured, venue, sponsors, partners } = sponsorsForYear(selectedYear);
+  const { featured, venue, sponsors, topPartners = [], partners } = sponsorsForYear(selectedYear);
 
   const tiers = TIER_ORDER.map((tier) => ({ tier, list: sponsors.filter((s) => s.tier === tier) })).filter((t) => t.list.length > 0);
 
@@ -124,8 +124,39 @@ const SponsorSection = () => {
         )}
 
         {/* Additional Partners Section */}
-        {partners.length > 0 && (
+        {(topPartners.length > 0 || partners.length > 0) && (
           <div className="mt-20">
+            
+
+            {topPartners.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-10 sm:mb-14">
+                {topPartners.map((partner, index) => (
+                  <div
+                    key={partner.logo}
+                    className="relative group w-[calc(50%_-_0.5rem)] sm:w-[calc(33.333%_-_1rem)] lg:w-[calc(25%_-_1.125rem)] max-w-[16rem]"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-pink-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500"></div>
+                    <div className="relative bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-orange-300/30 shadow-xl group-hover:shadow-2xl transition-all duration-500 group-hover:scale-105">
+                      <div className="bg-white rounded-xl p-3 sm:p-4 mb-3">
+                        <div className="flex items-center justify-center h-20 sm:h-24">
+                          <Image
+                            src={partner.logo}
+                            alt={`${partner.name} Logo`}
+                            width={180}
+                            height={90}
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-center text-xs sm:text-sm font-semibold uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-300 to-pink-300">
+                        {partner.tier}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="text-center mb-12">
               <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4">
                 Other Partners

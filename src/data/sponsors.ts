@@ -17,6 +17,8 @@ export interface YearSponsors {
   featured: Partner[];
   venue: string;
   sponsors: Sponsor[];
+  /** Shown larger at the top of "Other Partners" */
+  topPartners?: Partner[];
   partners: Partner[];
 }
 
@@ -75,7 +77,7 @@ export const SPONSORS_BY_YEAR: Record<number, YearSponsors> = {
       { tier: 'Silver', name: 'Mutual Trust Bank PLC', logo: `${DIR_2026}/silver2.jpeg` },
       { tier: 'Silver', name: 'GAC', logo: `${DIR_2026}/silver3.jpeg` },
     ],
-    partners: [
+    topPartners: [
       { tier: 'Hydration Partner', name: 'ACI Electrolyte Drinks', logo: `${DIR_2026}/Hydration%20Partner.jpg.jpeg` },
       { tier: 'H2O Partner', name: 'Mum', logo: `${DIR_2026}/H2O%20Partner-01.jpg.jpeg` },
       { tier: 'Beverage Partner', name: 'Fresh', logo: `${DIR_2026}/Beverage%20Partner-01.jpg.jpeg` },
@@ -83,6 +85,8 @@ export const SPONSORS_BY_YEAR: Record<number, YearSponsors> = {
       { tier: 'Snacks Partner', name: 'Meghna Group of Industries', logo: `${DIR_2026}/Snacks%20Partner-01.jpg.jpeg` },
       { tier: 'Health Partner', name: 'York Hospital', logo: `${DIR_2026}/HEALTH%20partner.jpg.jpeg` },
       { tier: 'Wellness Partner', name: 'Mount Elizabeth By IHH Healthcare', logo: `${DIR_2026}/Wellness%20Partner-01.jpg.jpeg` },
+    ],
+    partners: [
       { tier: 'Media Partner', name: 'Channel i', logo: `${DIR_2026}/MEDIA%20PARTNER%201-01.jpg.jpeg` },
       { tier: 'Media Partner', name: 'Independent', logo: `${DIR_2026}/MEDIA%20PARTNER%202-01-01.jpg.jpeg` },
       { tier: 'Media Partner', name: 'ATN Bangla', logo: `${DIR_2026}/MEDIA%20PARTNER%203.jpg.jpeg` },
