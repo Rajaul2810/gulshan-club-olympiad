@@ -147,16 +147,7 @@ const Hero = () => {
                     href="/results"
                     className="bg-orange-400 text-white px-4 py-3 cursor-pointer rounded-xl font-bold text-md transition-all duration-300 transform hover:scale-105 shadow-xl"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
-                      </span>
-                      <span className="uppercase tracking-wider text-[11px] font-extrabold text-red-100 animate-pulse">
-                        Live
-                      </span>
-                      Results
-                    </span>
+                    Results
                   </Link>
                 </div>
               </div>
